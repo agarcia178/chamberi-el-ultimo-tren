@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chamberí, el último tren</title>
+<meta name="description" content="Cómic interactivo de terror ambientado en la estación fantasma de Chamberí del Metro de Madrid. Proyecto académico con IA generativa (UOC).">
+<meta name="theme-color" content="#0b0907">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Chamberí, el último tren">
+<meta property="og:description" content="Cómic interactivo de terror en la estación fantasma de Chamberí (Madrid, 1966). Hecho con IA generativa.">
+<meta property="og:image" content="assets/img/05.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0907'/%3E%3Cpath d='M16 3 29 16 16 29 3 16Z' fill='none' stroke='%23c8232a' stroke-width='3'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='700' text-anchor='middle' fill='%23e8b04a'%3EC%3C/text%3E%3C/svg%3E">
+<link rel="preload" as="image" href="assets/img/05.jpg">
+<style>
+@font-face{font-family:"Fell";src:url(assets/fonts/IMFeENsc28P.ttf) format("truetype");font-display:swap;}
+@font-face{font-family:"Elite";src:url(assets/fonts/SpecialElite-Regular.ttf) format("truetype");font-display:swap;}
+@font-face{font-family:"VT";src:url(assets/fonts/VT323-Regular.ttf) format("truetype");font-display:swap;}
+:root{
+  color-scheme:dark;
+  --bg:#0b0907;--panel:#15100c;--line:#3b2a1e;--text:#d9cbb0;--muted:#9a8d78;
+  --amber:#e8b04a;--red:#c8232a;--real:#ede6d6;--cold:#8fb3d9;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);}
+*,*::before,*::after{box-sizing:inherit;}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Elite","Courier New",monospace;line-height:1.6;font-size:1.05rem;}
+img,video{max-width:100%;height:auto;display:block;}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px;}
+.skip{position:absolute;left:-999px;top:8px;z-index:60;background:var(--amber);color:#000;padding:6px 12px;font-family:"VT",monospace;font-size:1.3rem;text-decoration:none;}
+.skip:focus{left:8px;}
+a{color:inherit;}
+.vt{font-family:"VT","Courier New",monospace;letter-spacing:.04em;}
+/* Capa de pantalla CRT */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.2) 0 1px,transparent 1px 3px);}
+/* Navegación sin JavaScript: cada pantalla es una sección que se muestra con :target */
+.screen{display:none;min-height:100vh;}
+.screen:target{display:block;animation:fade .7s ease;}
+.screen:target ~ #aviso{display:none;}
+#aviso{display:flex;}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.screen:target{animation:none;}}
+.wrap{max-width:1000px;margin:0 auto;padding:22px 18px 56px;}
+/* Aviso */
+#aviso{align-items:center;justify-content:center;text-align:center;}
+#aviso .box{max-width:620px;padding:32px 22px;}
+#aviso h2{font-family:"VT",monospace;color:var(--red);font-size:2.6rem;margin:0 0 14px;letter-spacing:.14em;font-weight:400;}
+.press{display:inline-block;margin-top:26px;font-family:"VT",monospace;font-size:2.1rem;color:var(--amber);text-decoration:none;animation:blink 2.4s steps(1) infinite;}
+@keyframes blink{50%{opacity:.6}}
+@media (prefers-reduced-motion:reduce){.press{animation:none;}}
+/* Inicio */
+.hero{position:relative;min-height:100vh;background:#000 url(assets/img/05.jpg) center/cover no-repeat;}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,.05) 50%,rgba(0,0,0,.5)),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.65) 100%);}
+.hero .title{position:absolute;left:6%;top:8%;}
+.hero h1{font-family:"Fell",Georgia,serif;font-weight:400;font-size:clamp(3.2rem,9vw,7rem);line-height:.9;margin:0;text-shadow:0 0 18px #000;}
+.hero .sub{font-size:clamp(1.1rem,2.6vw,1.9rem);margin:.2em 0 0;text-shadow:0 0 10px #000;}
+.hero .date{font-family:"VT",monospace;color:var(--red);font-size:clamp(1.2rem,2.4vw,1.8rem);margin:.3em 0 0;}
+.menu{position:absolute;left:50%;bottom:13%;transform:translateX(-50%);list-style:none;margin:0;padding:0;font-family:"VT",monospace;font-size:clamp(1.5rem,3vw,2.3rem);}
+.menu a{display:block;white-space:nowrap;padding:.12em 1.2em;text-decoration:none;text-shadow:0 0 8px #000;position:relative;}
+.menu a::before{content:"";position:absolute;left:.1em;top:50%;transform:translateY(-50%);border-left:.55em solid var(--red);border-top:.32em solid transparent;border-bottom:.32em solid transparent;opacity:0;}
+.menu a:hover,.menu a:focus-visible{color:var(--red);outline:none;}
+.menu a:hover::before,.menu a:focus-visible::before{opacity:1;}
+@media (max-width:600px){.hero{background-position:22% center;}.menu{font-size:1.5rem;bottom:9%;}}
+.tag{position:absolute;right:8px;bottom:8px;font-family:"VT",monospace;font-size:.9rem;background:rgba(0,0,0,.7);color:var(--muted);padding:1px 7px;border:1px solid var(--line);}
+.tag.real{color:#1b1b1b;background:rgba(237,230,214,.92);border-color:#bbb;}
+/* Capítulos */
+.hud{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:20px;font-family:"VT",monospace;font-size:1.3rem;color:var(--muted);}
+.hud b{color:var(--amber);font-weight:400;}
+.hud h2{font:inherit;margin:0;}
+.hud a{text-decoration:none;}
+.panel{position:relative;border:3px solid var(--line);background:#000;margin:0 0 12px;}
+.panel.cold{border-color:#2c3e55;}
+.cap{background:var(--panel);border-left:4px solid var(--amber);padding:12px 16px;margin:0 0 28px;}
+.cap.cold{border-left-color:var(--cold);}
+.who{font-family:"VT",monospace;color:var(--red);font-size:1.25rem;display:block;}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:0 0 28px;}
+.pair .cap{margin:0;}
+.sound{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 22px;font-family:"VT",monospace;font-size:1.15rem;color:var(--muted);}
+.sound audio{height:34px;max-width:100%;}
+.nav{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:28px;font-family:"VT",monospace;font-size:1.6rem;}
+.nav a{text-decoration:none;padding:6px 14px;border:2px solid var(--line);background:var(--panel);}
+.nav a:hover,.nav a:focus-visible{border-color:var(--amber);color:var(--amber);outline:none;}
+/* Plano de la línea 1 de 1966 en HTML/CSS */
+.plano{background:#e7c97a;color:#222;border:6px solid #1f5a3a;padding:16px 16px 8px;margin:0 0 28px;}
+.plano h3{margin:0 0 6px;font-size:1.25rem;letter-spacing:.06em;}
+.plano ol{display:flex;list-style:none;margin:0;padding:22px 0 30px;min-width:720px;position:relative;}
+.plano ol::before{content:"";position:absolute;left:14px;right:14px;top:30px;height:8px;background:#b3262b;}
+.plano li{flex:1;position:relative;text-align:center;font-size:.82rem;font-weight:700;}
+.plano li::before{content:"";display:block;width:16px;height:16px;border-radius:50%;background:#222;margin:0 auto 6px;}
+.plano li.here::before{width:22px;height:22px;border:4px solid #222;background:#e7c97a;margin-top:-3px;}
+.plano .note{font-size:.85rem;margin:0;color:#3a3a3a;}
+.plano .swipe{display:none;font-size:.8rem;font-weight:700;margin:0 0 4px;color:#1f5a3a;}
+@media (max-width:760px){.plano .swipe{display:block;}}
+.plano-scroll{overflow-x:auto;}
+/* Decisión y finales */
+.choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:12px;}
+.choice a{display:block;text-align:center;text-decoration:none;font-family:"VT",monospace;font-size:1.9rem;padding:18px;border:3px solid var(--line);background:var(--panel);}
+.choice a:hover,.choice a:focus-visible{border-color:var(--red);color:var(--red);outline:none;}
+.fin{text-align:center;margin:40px 0 10px;}
+.fin h2{font-family:"Fell",serif;font-weight:400;font-size:clamp(3rem,8vw,5.5rem);margin:0;}
+.fin p{font-family:"VT",monospace;font-size:1.6rem;color:var(--amber);margin:0;}
+.fin .other{display:inline-block;margin-top:18px;font-family:"VT",monospace;font-size:1.4rem;color:var(--muted);text-decoration:none;border-bottom:1px dashed var(--muted);}
+.fin .other:hover,.fin .other:focus-visible{color:var(--red);border-color:var(--red);}
+/* Tráiler */
+.trailer{border:3px solid var(--line);background:#000;}
+/* Expediente */
+.real-box{background:var(--real);color:#1b1b1b;padding:18px 20px;margin:0 0 20px;font-family:Georgia,serif;line-height:1.55;}
+.real-box h3{margin:0 0 8px;font-family:"Elite",monospace;}
+.ia-box{border:2px dashed var(--muted);padding:16px 18px;margin:0 0 20px;}
+small.src{display:block;color:var(--muted);font-family:"VT",monospace;font-size:1rem;margin:-4px 0 22px;}
+.credits dt{font-family:"VT",monospace;color:var(--amber);font-size:1.3rem;margin-top:14px;}
+.credits dd{margin:2px 0 0;}
+</style>
+</head>
+<body>
+<a class="skip" href="#c1">Saltar a la historia</a>
+
+<!-- INICIO -->
+<section class="screen" id="inicio" aria-label="Pantalla de inicio">
+  <div class="hero">
+    <div class="title">
+      <h1>Chamberí</h1>
+      <p class="sub">El último tren</p>
+      <p class="date">MADRID — 22 DE MAYO DE 1966</p>
+    </div>
+    <ul class="menu">
+      <li><a href="#c1">INICIAR</a></li>
+      <li><a href="#trailer">VER TRÁILER</a></li>
+      <li><a href="#expediente">EXPEDIENTE CHAMBERÍ</a></li>
+      <li><a href="#creditos">CRÉDITOS</a></li>
+    </ul>
+    <span class="tag">IMAGEN GENERADA CON IA</span>
+  </div>
+</section>
+
+<!-- TRÁILER -->
+<section class="screen" id="trailer" aria-label="Tráiler">
+  <div class="wrap">
+    <div class="hud"><h2><b>TRÁILER</b></h2><a href="#inicio">MENÚ</a></div>
+    <video class="trailer" controls playsinline preload="metadata" poster="assets/img/13.jpg" src="assets/video/trailer.mp4" aria-label="Tráiler de Chamberí, el último tren (53 segundos)">Tu navegador no puede reproducir el vídeo.</video>
+    <small class="src" style="margin-top:10px">Imágenes: ChatGPT · Vídeo: Kling y Grok · Voz y sonido: ElevenLabs y síntesis propia. Contenido generado con IA.</small>
+    <div class="nav"><a href="#inicio">◀ MENÚ</a><a href="#c1">EMPEZAR LA HISTORIA ▶</a></div>
+  </div>
+</section>
+
+<!-- CAPÍTULO I -->
+<section class="screen" id="c1" aria-label="Capítulo I">
+  <div class="wrap">
+    <div class="hud"><h2>CAPÍTULO I · <b>EL ÚLTIMO PASAJERO</b></h2><span>1 / 3</span></div>
+    <div class="sound"><span>🔊 Sonido del vagón (opcional):</span><audio controls loop preload="none" src="assets/audio/vagon.mp3" aria-label="Sonido ambiente del vagón"></audio></div>
+    <figure class="panel cold" style="margin:0 0 12px"><img src="assets/img/01.jpg" width="1280" height="721" alt="Un joven de pelo rizado, con chaqueta marrón y mochila, duerme apoyado en la ventanilla de un vagón de metro moderno, de noche, bajo luz fría." loading="lazy"><span class="tag">IMAGEN GENERADA CON IA</span></figure>
+    <p class="cap cold">Línea 1. Último metro. Pasada la medianoche. Álvaro vuelve a casa y el traqueteo del vagón le va cerrando los ojos.</p>
+    <div class="pair">
+      <div>
+        <figure class="panel cold"><img src="assets/img/02.jpg" width="900" height="900" alt="Primer plano de una mano con la manga de una chaqueta marrón sujetando un móvil con la pantalla iluminada en blanco." loading="lazy"><span class="tag">IMAGEN GENERADA CON IA</span></figure>
+        <p class="cap cold">Un mensaje sin enviar: «Mañana paso a verte, abuelo».</p>
+      </div>
+      <div>
+        <figure class="panel"><img src="assets/img/03.jpg" width="1280" height="720" alt="El joven duerme en un vagón que ya no es moderno: asientos rojos antiguos y luces cálidas." loading="lazy"><span class="tag">IMAGEN GENERADA CON IA</span></figure>
+        <p class="cap"><span class="who">MEGAFONÍA</span>Próxima estación… Chamberí. Este tren no admite viajeros de vuelta.</p>
+      </div>
+    </div>
+    <div class="sound"><span>🔊 Aviso de megafonía:</span><audio controls preload="none" src="assets/audio/megafonia.mp3" aria-label="Aviso de megafonía"></audio></div>
+    <figure class="panel"><img src="assets/img/04.jpg" width="1280" height="720" alt="Desde dentro de un vagón antiguo, el joven de espaldas mira por las puertas abiertas un andén de azulejo blanco, iluminado por lámparas antiguas y cubierto de niebla." loading="lazy"><span class="tag">IMAGEN GENERADA CON IA</span></figure>
+    <p class="cap">Chamberí lleva cerrada desde 1966. Pero el tren se detiene. Y las puertas se abren.</p>
+    <div class="nav"><a href="#inicio">◀ MENÚ</a><a href="#c2">CONTINUAR ▶</a></div>
+  </div>
+</section>
+
+<!-- CAPÍTULO II -->
+<section class="screen" id="c2" aria-label="Capítulo II">
+  <div class="wrap">
+    <div class="hud"><h2>CAPÍTULO II · <b>LA MUJER DEL ANDÉN</b></h2><span>2 / 3</span></div>
+    <div class="sound"><span>🔊 Sonido del túnel (opcional):</span><audio controls loop preload="none" src="assets/audio/tunel.mp3"></audio></div>
+    <figure class="panel"><img src="assets/img/05.jpg" width="1280" height="720" alt="El joven, de espaldas, en el andén de 1966, junto a un tren detenido; al fondo, el túnel entre la niebla." loading="lazy"><span class="tag">IMAGEN GENERADA CON IA</span></figure>
+    <p class="cap">Nadie más baja. Los carteles brillan como recién colocados y el aire huele a carbonilla y a papel viejo.</p>
+    <div class="plano" role="img" aria-label="Plano de la línea 1 en dirección Vallecas, con las estaciones de 1966: Chamberí, Bilbao, Tribunal, José Antonio, Sol, Tirso de Molina, Antón Martín, Atocha, Menéndez Pelayo, Pacífico y Vallecas.">
+      <h3>DIRECCIÓN VALLECAS →</h3>
+      <p class="swipe" aria-hidden="true">◀ DESLIZA PARA VER LA LÍNEA ▶</p>
+      <div class="plano-scroll" tabindex="0"><ol><li class="here">CHAMBERÍ</li><li>BILBAO</li><li>TRIBUNAL</li><li>J. ANTONIO</li><li>SOL</li><li>T. DE MOLINA</li><li>A. MARTÍN</li><li>ATOCHA</li><li>M. PELAYO</li><li>PACÍFICO</li><li>VALLECAS</li></ol></div>
+      <p class="note">Recreación del rótulo que se conserva en la estación. En 1966, la actual Gran Vía figuraba como «J. Antonio».</p>
+    </div>
+    <div class="pair">
+      <div>
+        <figure class="panel"><img src="assets/img/06.jpg" width="900" height="900" alt="Un reloj antiguo de andén, colgado de la bóveda de azulejo, con las agujas casi en las doce." loading="lazy"><span class="tag">IMAGEN GENERADA CON IA</span></figure>
+        <p class="cap">El reloj no avanza.</p>
+      </div>
+      <div>
+        <figure class="panel"><img src="assets/img/07.jpg" width="1280" height="720" alt="Un billete de metro antiguo y desgastado sobre el suelo mojado del andén." loading="lazy"><span class="tag">IMAGEN GENERADA CON IA</span></figure>
+        <p class="cap">Un billete del 22 de mayo de 1966. Al dorso, a lápiz: <i>«El que sube no baja»</i>.</p>
+      </div>
+    </div>
+    <figure class="panel"><img src="assets/img/08.jpg" width="1280" height="720" alt="Una mano sostiene una fotografía antigua en blanco y negro: una pareja joven de los años sesenta, cogida del brazo, en ese mismo andén." loading="lazy"><span class="tag">IMAGEN GENERADA CON IA</span></figure>
+    <p class="cap">En el suelo, una fotografía. El chico es su abuelo, Julián, con veinte años. La misma foto cuelga en el salón de su casa… pero en la del salón, el abuelo está solo. Al dorso: <i>«Nos vemos en el último tren. J.»</i></p>
+    <div class="pair">
+      <figure class="panel" style="margin:0"><img src="assets/img/09.jpg" width="900" height="900" alt="Al fondo del andén, entre una niebla espesa, una silueta femenina con abrigo granate se aleja." loading="lazy"><span class="tag">IMAGEN GENERADA CON IA</span></figure>
+      <p class="cap" style="align-self:center">Al fondo, entre la niebla, una silueta con abrigo granate. Alguien le está esperando.</p>
+    </div>
+    <div class="nav"><a href="#c1">◀ ANTERIOR</a><a href="#c3">CONTINUAR ▶</a></div>
+  </div>
+</section>
+
+<!-- CAPÍTULO III -->
+<section class="screen" id="c3" aria-label="Capítulo III">
+  <div class="wrap">
+    <div class="hud"><h2>CAPÍTULO III · <b>EL TREN DE 1966</b></h2><span>3 / 3</span></div>
+    <div class="sound"><span>🔊 Sonido del túnel (opcional):</span><audio controls loop preload="none" src="assets/audio/tunel.mp3"></audio></div>
+    <figure class="panel"><img src="assets/img/10.jpg" width="1280" height="720" alt="Al fondo del andén, entre la niebla, una mujer con abrigo granate mira inmóvil al joven, que está de espaldas en primer término." loading="lazy"><span class="tag">IMAGEN GENERADA CON IA</span></figure>
+    <p class="cap">Ella no se mueve. Él tampoco.</p>
+    <div class="pair">
+      <div>
+        <figure class="panel"><img src="assets/img/11.jpg" width="900" height="900" alt="Primer plano de una mujer pálida de pelo oscuro ondulado y abrigo granate, con media sonrisa inquietante." loading="lazy"><span class="tag">IMAGEN GENERADA CON IA</span></figure>
+        <p class="cap"><span class="who">ELENA</span>Tienes sus ojos. Él tampoco vino.</p>
+      </div>
+      <div>
+        <figure class="panel"><img src="assets/img/12.jpg" width="900" height="900" alt="Primer plano del joven con expresión de miedo, sujetando una fotografía antigua." loading="lazy"><span class="tag">IMAGEN GENERADA CON IA</span></figure>
+        <p class="cap">Álvaro entiende por fin a quién esperaba. Y por qué le ha traído a él.</p>
+      </div>
+    </div>
+    <div class="sound"><span>🔊 Llega el tren:</span><audio controls preload="none" src="assets/audio/tren.mp3" aria-label="Sonido del tren llegando"></audio></div>
+    <figure class="panel"><img src="assets/img/13.jpg" width="1280" height="720" alt="Un tren de metro antiguo sale del túnel con los faros encendidos atravesando la niebla." loading="lazy"><span class="tag">IMAGEN GENERADA CON IA</span></figure>
+    <p class="cap">Del túnel sale un tren que no debería existir.</p>
+    <div class="pair">
+      <figure class="panel" style="margin:0"><img src="assets/img/14.jpg" width="900" height="900" alt="La mujer del abrigo granate, junto a la puerta abierta del tren antiguo, tiende la mano invitando a subir." loading="lazy"><span class="tag">IMAGEN GENERADA CON IA</span></figure>
+      <p class="cap" style="align-self:center"><span class="who">ELENA</span>Este es el último. ¿Subes?</p>
+    </div>
+    <div class="choice">
+      <a href="#finA">SUBIR AL TREN</a>
+      <a href="#finB">QUEDARSE EN EL ANDÉN</a>
+    </div>
+    <div class="nav"><a href="#c2">◀ ANTERIOR</a><a href="#inicio">MENÚ</a></div>
+  </div>
+</section>
+
+<!-- FINAL A -->
+<section class="screen" id="finA" aria-label="Final A">
+  <div class="wrap">
+    <div class="hud"><h2><b>FINAL A</b> · EL TREN NO VUELVE</h2><a href="#inicio">MENÚ</a></div>
+    <figure class="panel"><img src="assets/img/A1.jpg" width="1280" height="720" alt="Dentro del tren antiguo en marcha, el joven, rígido, está sentado frente a la mujer del abrigo granate, que sonríe tranquila." loading="lazy"><span class="tag">IMAGEN GENERADA CON IA</span></figure>
+    <p class="cap">Las puertas se cierran. Elena se sienta frente a él y sonríe: por fin alguien de esa familia ha subido al último tren.</p>
+    <figure class="panel cold"><img src="assets/img/A2.jpg" width="1280" height="720" alt="Un vagón de metro moderno, vacío y con luz fría; sobre un asiento azul, un billete antiguo de cartón." loading="lazy"><span class="tag">IMAGEN GENERADA CON IA</span></figure>
+    <p class="cap cold">A la mañana siguiente, en la línea 1, nadie se sentó en aquel asiento.</p>
+    <div class="fin"><h2>Fin</h2><p>LA PROMESA SE HA CUMPLIDO</p><a class="other" href="#c3">↺ Volver al andén y elegir de nuevo</a></div>
+    <div class="nav"><a href="#inicio">◀ MENÚ</a><a href="#expediente">¿QUÉ ES REAL? ▶</a></div>
+  </div>
+</section>
+
+<!-- FINAL B -->
+<section class="screen" id="finB" aria-label="Final B">
+  <div class="wrap">
+    <div class="hud"><h2><b>FINAL B</b> · ANDÉN CERRADO</h2><a href="#inicio">MENÚ</a></div>
+    <div class="sound"><span>🔊 Las lámparas:</span><audio controls preload="none" src="assets/audio/lamparas.mp3" aria-label="Sonido de las lámparas estallando"></audio></div>
+    <figure class="panel"><img src="assets/img/B1.jpg" width="1280" height="720" alt="En el andén, las lámparas estallan en chispas mientras la mujer grita y un tren antiguo pasa a toda velocidad sin detenerse." loading="lazy"><span class="tag">IMAGEN GENERADA CON IA</span></figure>
+    <p class="cap">Álvaro da un paso atrás. Elena grita, las lámparas estallan y el tren pasa de largo, como desde 1966.</p>
+    <figure class="panel cold"><img src="assets/img/B2.jpg" width="1280" height="720" alt="En un vagón moderno con luz fría, el joven despierta sobresaltado con un billete antiguo en una mano y el móvil iluminado en la otra." loading="lazy"><span class="tag">IMAGEN GENERADA CON IA</span></figure>
+    <p class="cap cold">Despierta en el vagón, con el billete en la mano. Le da la vuelta. La frase ha cambiado: <i>«Entonces iré a por él»</i>. En el móvil, una llamada perdida: <b>Abuelo</b>.</p>
+    <div class="fin"><h2>Fin</h2><p>LA DEUDA SIGUE PENDIENTE</p><a class="other" href="#c3">↺ Volver al andén y elegir de nuevo</a></div>
+    <div class="nav"><a href="#inicio">◀ MENÚ</a><a href="#expediente">¿QUÉ ES REAL? ▶</a></div>
+  </div>
+</section>
+
+<!-- EXPEDIENTE -->
+<section class="screen" id="expediente" aria-label="Expediente Chamberí: la historia real">
+  <div class="wrap">
+    <div class="hud"><h2><b>EXPEDIENTE CHAMBERÍ</b> · LO QUE ES REAL</h2><a href="#inicio">MENÚ</a></div>
+    <div class="real-box">
+      <h3>La estación que se detuvo</h3>
+      <p>Chamberí se inauguró en 1919 con la primera línea de metro de Madrid y la diseñó el arquitecto Antonio Palacios. A principios de los años sesenta se alargaron los andenes de la línea 1 para trenes de seis coches; Chamberí, en curva, con pendiente y demasiado cerca de las estaciones de Bilbao e Iglesia, no pudo adaptarse, y cerró el 22 de mayo de 1966.</p>
+      <p>Durante décadas quedó abandonada, aunque los trenes siguieron atravesándola sin parar. Conserva su bóveda de azulejo y sus carteles cerámicos de los años veinte. Desde 2008 es un espacio museístico, Andén 0.</p>
+    </div>
+    <div class="pair">
+      <figure class="panel" style="border-color:#bbb;margin:0"><img src="assets/img/real-plano.jpg" width="900" height="599" alt="Fotografía real del rótulo con el plano de la línea 1 en dirección Vallecas, sobre azulejo blanco." loading="lazy"><span class="tag real">FOTOGRAFÍA REAL</span></figure>
+      <figure class="panel" style="border-color:#bbb;margin:0"><img src="assets/img/real-torniquetes.jpg" width="822" height="544" alt="Fotografía real de los torniquetes metálicos del vestíbulo de la estación." loading="lazy"><span class="tag real">FOTOGRAFÍA REAL</span></figure>
+    </div>
+    <small class="src">Fotografías: Archivo Histórico de Metro de Madrid (museosmetromadrid.es). Uso académico.</small>
+    <div class="ia-box"><b class="vt" style="font-size:1.35rem;color:var(--amber)">LO QUE ES FICCIÓN</b><br>Álvaro, Elena, Julián, el billete y la fotografía son inventados. Todas las imágenes de la historia están generadas con inteligencia artificial y etiquetadas como tales.<br><br><i>No consta en ningún registro la desaparición de ninguna pasajera aquella noche.</i></div>
+    <div class="nav"><a href="#inicio">◀ MENÚ</a><a href="#creditos">CRÉDITOS ▶</a></div>
+  </div>
+</section>
+
+<!-- CRÉDITOS -->
+<section class="screen" id="creditos" aria-label="Créditos y cómo se hizo">
+  <div class="wrap">
+    <div class="hud"><h2><b>CRÉDITOS</b> · CÓMO SE HIZO</h2><a href="#inicio">MENÚ</a></div>
+    <dl class="credits">
+      <dt>IDEA, GUION, SELECCIÓN Y DIRECCIÓN</dt><dd>Álvaro García Baena</dd>
+      <dt>IMÁGENES</dt><dd>Generadas con ChatGPT a partir de un prompt base de estilo y unas fichas de personaje; seleccionadas y corregidas por el autor.</dd>
+      <dt>VÍDEO</dt><dd>Planos animados con Kling y Grok Imagine, con postproducción propia para unificar el estilo.</dd>
+      <dt>VOZ Y SONIDO</dt><dd>ElevenLabs (ambientes, tren y voz del tráiler) y efectos sintetizados por código (megafonía y lámparas).</dd>
+      <dt>TRÁILER</dt><dd>Montaje propio con las viñetas, los planos animados, los sonidos y la voz.</dd>
+      <dt>APOYO EN GUION, INVESTIGACIÓN Y MAQUETACIÓN</dt><dd>Claude (Anthropic).</dd>
+      <dt>FOTOGRAFÍAS REALES</dt><dd>Archivo Histórico de Metro de Madrid.</dd>
+    </dl>
+    <p class="vt" style="color:var(--muted);font-size:1.2rem;margin-top:24px">Proyecto académico · IA Generativa para la Creación Multimedia · UOC · 2026-2027. Sitio estático en HTML y CSS, sin JavaScript. Versión final (Reto 4).</p>
+    <div class="nav"><a href="#inicio">◀ MENÚ</a></div>
+  </div>
+</section>
+
+<!-- AVISO (pantalla por defecto: va al final para ocultarse con :target ~) -->
+<section class="screen" id="aviso" aria-label="Aviso">
+  <div class="box">
+    <h2>AVISO</h2>
+    <p>Esta obra contiene escenas de terror psicológico.</p>
+    <p>Todas las imágenes de la historia están generadas con inteligencia artificial y etiquetadas. Las fotografías reales de la estación se identifican en el Expediente Chamberí.</p>
+    <p class="vt" style="color:var(--muted);font-size:1.2rem">Recomendado con auriculares.</p>
+    <a class="press" href="#inicio">PULSA PARA EMPEZAR</a>
+  </div>
+</section>
+
+</body>
+</html>
